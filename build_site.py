@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(ROOT)
-TZ = ZoneInfo("America/New_York")
+DEFAULT_TZ = ZoneInfo("America/New_York")
 
 USERS = [
     {
@@ -120,11 +120,30 @@ USERS = [
         "source": "juan_site",
         "note": "最近 55 天",
     },
+    {
+        "key": "feishutoday",
+        "name": "feishu",
+        "handle": "@feishutoday",
+        "verified": True,
+        "avatar": "https://pbs.twimg.com/profile_images/2073780213981560833/_4_3vpDH_400x400.jpg",
+        "bio": "喜欢闲聊和分享一些ai资讯。",
+        "color": "#4a5b8c",
+        "source": "feishu_site",
+        "note": "9 月 2 日 — 11 月 18 日",
+        "tz": "Asia/Shanghai",
+    },
 ]
 
+CN_NUM = {1: "一", 2: "两", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十", 11: "十一", 12: "十二"}
+COUNT_CN = CN_NUM.get(len(USERS), str(len(USERS)))
 
-def local_day(iso):
-    return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(TZ).strftime("%Y-%m-%d")
+
+def tz_of(user):
+    return ZoneInfo(user.get("tz") or "America/New_York")
+
+
+def local_day(iso, tz=DEFAULT_TZ):
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
 
 
 def md_label(day):
@@ -151,7 +170,8 @@ def main():
     per_user = {}
     for user in USERS:
         items = [p for p in posts if p["u"] == user["key"]]
-        days = sorted({local_day(p["time"]) for p in items})
+        tz = tz_of(user)
+        days = sorted({local_day(p["time"], tz) for p in items})
         user["count"] = len(items)
         user["days"] = len(days)
         user["views"] = sum(p.get("views") or 0 for p in items)
@@ -164,7 +184,8 @@ def main():
         user["dayTo"] = days[-1]
         per_user[user["key"]] = items
 
-    all_days = sorted({local_day(p["time"]) for p in posts})
+    tz_by_key = {u["key"]: tz_of(u) for u in USERS}
+    all_days = sorted({local_day(p["time"], tz_by_key[p["u"]]) for p in posts})
     totals = {
         "count": len(posts),
         "days": len(all_days),
@@ -220,15 +241,15 @@ def main():
   <meta name="color-scheme" content="light">
   <meta name="description" content="{desc}">
   <title>{title}</title>
-  <link rel="stylesheet" href="{base}assets/site.css?v=9">
+  <link rel="stylesheet" href="{base}assets/site.css?v=10">
 </head>"""
 
-    def footer(base, extra="", stat=None, label="数据范围"):
+    def footer(base, extra="", stat=None, label="数据范围", tz_label="各账号本地时区"):
         stat = stat or totals
         extra_html = f"{extra} · " if extra else ""
         return f"""
   <footer class="wrap site-footer">
-    <div class="foot-row"><span>{label}：2026 年 {stat["first"]} — {stat["last"]}（America/New_York）</span><span>共 <code id="footCount">{stat["count"]:,}</code> 条帖子 · <code id="footDays">{stat["days"]}</code> 个发布日</span></div>
+    <div class="foot-row"><span>{label}：2026 年 {stat["first"]} — {stat["last"]}（{tz_label}）</span><span>共 <code id="footCount">{stat["count"]:,}</code> 条帖子 · <code id="footDays">{stat["days"]}</code> 个发布日</span></div>
     <div class="foot-row"><span>时间戳来自 X 帖子接口 <code>created_at</code>，未使用 Snowflake ID 推算。</span><span>{extra_html}<a href="{base}index.html">返回首页</a></span></div>
   </footer>
   <a class="to-top" href="#top" aria-label="回到顶部" title="回到顶部">↑</a>
@@ -236,15 +257,15 @@ def main():
 
     def scripts(base, inline):
         return f"""
-  <script src="{base}data/users.js?v=9"></script>
-  <script src="{base}data/posts.js?v=9"></script>
+  <script src="{base}data/users.js?v=10"></script>
+  <script src="{base}data/posts.js?v=10"></script>
   <script>{inline}</script>
-  <script src="{base}assets/app.js?v=9"></script>
+  <script src="{base}assets/app.js?v=10"></script>
 </body>
 </html>"""
 
     # ---------- home ----------
-    home = head("X Timeline Archive · 十位作者的时间线", "", "十位 X 作者的公开发帖档案，完整时间戳、原文、图片与互动数据。")
+    home = head(f"X Timeline Archive · {COUNT_CN}位作者的时间线", "", f"{COUNT_CN} 位 X 作者的公开发帖档案，完整时间戳、原文、图片与互动数据。")
     home += f"""
 <body class="page-home">
 <div id="top"></div>
@@ -252,7 +273,7 @@ def main():
 <header class="hero home-hero">
   <div class="wrap hero-inner">
     <div class="eyebrow">X timeline archive · 2026</div>
-    <h1 class="hero-title">十位作者，<br><span>一条时间线。</span></h1>
+    <h1 class="hero-title">{COUNT_CN}位作者，<br><span>一条时间线。</span></h1>
     <p class="hero-sub">把 {len(USERS)} 位 X 作者的公开发帖收进同一个档案馆：完整时间戳、原文、图片与互动数据，按账号、日期和浏览量自由筛选。</p>
     <div class="stats" id="homeStats"></div>
   </div>
@@ -292,10 +313,10 @@ def main():
         <div class="handle">{len(USERS)} 位作者 · {totals["count"]:,} 条帖子</div>
       </div>
     </div>
-    <p class="bio">十个账号合并时间线。可按账号、日期、关键词、是否带图筛选，按发布时间或浏览量排序。</p>
+    <p class="bio">{len(USERS)} 个账号合并时间线。可按账号、日期、关键词、是否带图筛选，按发布时间或浏览量排序。</p>
     <div class="range-line">
       <span class="range-pill">2026 年 {totals["first"]} — {totals["last"]} · {totals["days"]} 个发布日</span>
-      <span class="capture-note">时间戳来自 X 帖子接口 created_at · America/New_York</span>
+      <span class="capture-note">时间戳来自 X 帖子接口 created_at · 各账号本地时区</span>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -320,7 +341,7 @@ def main():
     <p class="bio">{user["bio"]}</p>
     <div class="range-line">
       <span class="range-pill">{user["range"]} · {user["days"]} 个发布日</span>
-      <span class="capture-note">时间戳来自 X 帖子接口 created_at · America/New_York</span>
+      <span class="capture-note">时间戳来自 X 帖子接口 created_at · {user.get("tz") or "America/New_York"}</span>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -370,7 +391,7 @@ def main():
   <section class="timeline" id="timeline" aria-live="polite"></section>
   <div class="load-more-wrap"><button class="icon-btn" id="loadMore" type="button">加载更多</button></div>
 </main>
-{footer(base, "账号：" + user["handle"] if not is_all else f"{len(USERS)} 个账号", None if is_all else {"first": user["first"], "last": user["last"], "count": user["count"], "days": user["days"]}, "数据范围" if is_all else "本页数据范围")}
+{footer(base, "账号：" + user["handle"] if not is_all else f"{len(USERS)} 个账号", None if is_all else {"first": user["first"], "last": user["last"], "count": user["count"], "days": user["days"]}, "数据范围" if is_all else "本页数据范围", "各账号本地时区" if is_all else (user.get("tz") or "America/New_York"))}
 {scripts(base, script)}"""
         return html
 
@@ -382,7 +403,10 @@ def main():
 
     mirror = os.path.expanduser("~/xall-site")
     if os.path.isdir(mirror) and os.path.abspath(mirror) != os.path.abspath(ROOT):
-        shutil.copytree(ROOT, mirror, dirs_exist_ok=True)
+        shutil.copytree(
+            ROOT, mirror, dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns(".git", "__pycache__", "preview*.png"),
+        )
 
     print(json.dumps({"posts": totals, "users": [{k: u[k] for k in ("key", "count", "days", "views", "range")} for u in USERS]}, ensure_ascii=False, indent=2))
 

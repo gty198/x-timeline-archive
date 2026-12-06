@@ -8,16 +8,24 @@
 
   const PAGE_USER = window.PAGE_USER || null;
   const BASE = window.SITE_BASE || "";
-  const TZ = "America/New_York";
+  const TZ = ((USERS.find(u => u.key === PAGE_USER) || {}).tz) || "America/New_York";
   const PAGE_SIZE = 60;
 
-  const dtf = new Intl.DateTimeFormat("zh-CN", {
-    timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-  });
-  const dayFmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
-  });
+  const fmtCache = new Map();
+  function fmtFor(tz) {
+    if (!fmtCache.has(tz)) {
+      fmtCache.set(tz, {
+        dtf: new Intl.DateTimeFormat("zh-CN", {
+          timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        }),
+        dayFmt: new Intl.DateTimeFormat("en-CA", {
+          timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit"
+        })
+      });
+    }
+    return fmtCache.get(tz);
+  }
   const dayLabelFmt = new Intl.DateTimeFormat("zh-CN", {
     timeZone: TZ, year: "numeric", month: "long", day: "numeric", weekday: "short"
   });
@@ -35,7 +43,8 @@
     return nf.format(n);
   }
 
-  function dateParts(iso) {
+  function dateParts(iso, tz = TZ) {
+    const { dtf, dayFmt } = fmtFor(tz);
     const d = new Date(iso);
     const parts = Object.fromEntries(dtf.formatToParts(d).map(p => [p.type, p.value]));
     const hour24 = Number(parts.hour) % 24;
@@ -51,6 +60,8 @@
       day: dayFmt.format(d)
     };
   }
+
+  const ptz = (p) => (p.author && p.author.tz) || TZ;
 
   function linkify(text) {
     let html = esc(text);
@@ -102,7 +113,7 @@
   }
 
   function postHtml(p) {
-    const d = dateParts(p.time);
+    const d = dateParts(p.time, ptz(p));
     const u = p.author;
     const long = p.text.length > 360 || p.text.split("\n").length > 12;
     const clamped = long ? " is-clamped" : "";
@@ -208,7 +219,7 @@
     const latest = USERS
       .flatMap(u => ALL.filter(p => p.u === u.key).slice(0, 2))
       .sort((a, b) => b.time.localeCompare(a.time));
-    const days = new Set(ALL.map(p => dateParts(p.time).day)).size;
+    const days = new Set(ALL.map(p => dateParts(p.time, ptz(p)).day)).size;
     const views = ALL.reduce((s, p) => s + (p.views || 0), 0);
     const likes = ALL.reduce((s, p) => s + (p.likes || 0), 0);
 
@@ -262,9 +273,9 @@
       const q = state.q.trim().toLowerCase();
       const arr = scoped().filter(p => {
         if (state.mediaOnly && !(p.media && p.media.length)) return false;
-        if (state.day !== "all" && dateParts(p.time).day !== state.day) return false;
+        if (state.day !== "all" && dateParts(p.time, ptz(p)).day !== state.day) return false;
         if (!q) return true;
-        const hay = `${p.text} ${dateParts(p.time).full} ${p.metrics || ""} ${p.author.name} ${p.author.handle}`;
+        const hay = `${p.text} ${dateParts(p.time, ptz(p)).full} ${p.metrics || ""} ${p.author.name} ${p.author.handle}`;
         return hay.toLowerCase().includes(q);
       });
       if (state.sort === "old") arr.sort((a, b) => a.time.localeCompare(b.time));
@@ -276,7 +287,7 @@
 
     function renderStats() {
       const items = scoped();
-      const days = new Set(items.map(p => dateParts(p.time).day)).size;
+      const days = new Set(items.map(p => dateParts(p.time, ptz(p)).day)).size;
       const views = items.reduce((s, p) => s + (p.views || 0), 0);
       const likes = items.reduce((s, p) => s + (p.likes || 0), 0);
       const media = items.reduce((s, p) => s + (p.media ? p.media.length : 0), 0);
@@ -292,7 +303,7 @@
     function renderDaySelect() {
       const counts = new Map();
       for (const p of scoped()) {
-        const day = dateParts(p.time).day;
+        const day = dateParts(p.time, ptz(p)).day;
         counts.set(day, (counts.get(day) || 0) + 1);
       }
       const days = [...counts.keys()].sort();
@@ -308,7 +319,7 @@
     function renderChart() {
       const counts = new Map();
       for (const p of scoped()) {
-        const day = dateParts(p.time).day;
+        const day = dateParts(p.time, ptz(p)).day;
         counts.set(day, (counts.get(day) || 0) + 1);
       }
       const present = [...counts.keys()].sort();
@@ -338,7 +349,7 @@
     function renderViewsChart() {
       const totals = new Map();
       for (const p of scoped()) {
-        const day = dateParts(p.time).day;
+        const day = dateParts(p.time, ptz(p)).day;
         totals.set(day, (totals.get(day) || 0) + (p.views || 0));
       }
       const present = [...totals.keys()].sort();
@@ -390,18 +401,18 @@
 
       const groups = new Map();
       for (const p of arr) {
-        const day = dateParts(p.time).day;
+        const day = dateParts(p.time, ptz(p)).day;
         if (!groups.has(day)) groups.set(day, []);
         groups.get(day).push(p);
       }
       const dayTotals = new Map();
       for (const p of all) {
-        const day = dateParts(p.time).day;
+        const day = dateParts(p.time, ptz(p)).day;
         dayTotals.set(day, (dayTotals.get(day) || 0) + 1);
       }
       const ordered = [...groups.entries()].sort((a, b) => state.sort === "old" ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0]));
       timeline.innerHTML = ordered.map(([day, items]) => {
-        const label = dayLabelFmt.format(new Date(items[0].time));
+        const label = dayLabelFmt.format(new Date(`${day}T12:00:00Z`));
         return `<section class="day-group" id="day-${day}">
           <div class="day-heading"><h2>${esc(label)}</h2><span>${dayTotals.get(day) || items.length} 条</span></div>
           ${items.map(postHtml).join("")}
