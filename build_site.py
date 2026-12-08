@@ -132,6 +132,18 @@ USERS = [
         "note": "9 月 2 日 — 11 月 18 日",
         "tz": "Asia/Shanghai",
     },
+    {
+        "key": "luchenyouwan",
+        "name": "鹿尘",
+        "handle": "@Luchenyouwan",
+        "verified": True,
+        "avatar": "https://pbs.twimg.com/profile_images/2050552436662960128/cgxOtYXm_400x400.jpg",
+        "bio": "向优秀的人学习， 向对的人靠拢！\nLearn from the outstanding and align with the right.\n勇敢的人，先享受世界！\n 一起分享！一起成长！一起快乐！",
+        "color": "#7a3f2a",
+        "source": "luchen_site",
+        "note": "最近 41 天",
+        "tz": "Asia/Shanghai",
+    },
 ]
 
 CN_NUM = {1: "一", 2: "两", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十", 11: "十一", 12: "十二"}
@@ -241,7 +253,7 @@ def main():
   <meta name="color-scheme" content="light">
   <meta name="description" content="{desc}">
   <title>{title}</title>
-  <link rel="stylesheet" href="{base}assets/site.css?v=10">
+  <link rel="stylesheet" href="{base}assets/site.css?v=11">
 </head>"""
 
     def footer(base, extra="", stat=None, label="数据范围", tz_label="各账号本地时区"):
@@ -257,10 +269,10 @@ def main():
 
     def scripts(base, inline):
         return f"""
-  <script src="{base}data/users.js?v=10"></script>
-  <script src="{base}data/posts.js?v=10"></script>
+  <script src="{base}data/users.js?v=11"></script>
+  <script src="{base}data/posts.js?v=11"></script>
   <script>{inline}</script>
-  <script src="{base}assets/app.js?v=10"></script>
+  <script src="{base}assets/app.js?v=11"></script>
 </body>
 </html>"""
 
