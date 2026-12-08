@@ -144,6 +144,18 @@ USERS = [
         "note": "最近 41 天",
         "tz": "Asia/Shanghai",
     },
+    {
+        "key": "i52077",
+        "name": "张师傅",
+        "handle": "@i52077",
+        "verified": True,
+        "avatar": "https://pbs.twimg.com/profile_images/2120775035187347456/weEIekXF_400x400.jpg",
+        "bio": "A free man",
+        "color": "#3f6b57",
+        "source": "i52077_site",
+        "note": "10 月 22 日 — 12 月 7 日",
+        "tz": "Asia/Shanghai",
+    },
 ]
 
 CN_NUM = {1: "一", 2: "两", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十", 11: "十一", 12: "十二"}
@@ -253,7 +265,7 @@ def main():
   <meta name="color-scheme" content="light">
   <meta name="description" content="{desc}">
   <title>{title}</title>
-  <link rel="stylesheet" href="{base}assets/site.css?v=12">
+  <link rel="stylesheet" href="{base}assets/site.css?v=13">
 </head>"""
 
     def footer(base, extra="", stat=None, label="数据范围", tz_label="各账号本地时区"):
@@ -269,10 +281,10 @@ def main():
 
     def scripts(base, inline):
         return f"""
-  <script src="{base}data/users.js?v=12"></script>
-  <script src="{base}data/posts.js?v=12"></script>
+  <script src="{base}data/users.js?v=13"></script>
+  <script src="{base}data/posts.js?v=13"></script>
   <script>{inline}</script>
-  <script src="{base}assets/app.js?v=12"></script>
+  <script src="{base}assets/app.js?v=13"></script>
 </body>
 </html>"""
 
