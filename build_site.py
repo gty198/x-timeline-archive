@@ -137,7 +137,7 @@ USERS = [
         "name": "鹿尘",
         "handle": "@Luchenyouwan",
         "verified": True,
-        "avatar": "https://pbs.twimg.com/profile_images/2050552436662960128/cgxOtYXm_400x400.jpg",
+        "avatar": "https://pbs.twimg.com/profile_images/2115055721868062720/VFNMN8gM_400x400.jpg",
         "bio": "向优秀的人学习， 向对的人靠拢！\nLearn from the outstanding and align with the right.\n勇敢的人，先享受世界！\n 一起分享！一起成长！一起快乐！",
         "color": "#7a3f2a",
         "source": "luchen_site",
@@ -253,7 +253,7 @@ def main():
   <meta name="color-scheme" content="light">
   <meta name="description" content="{desc}">
   <title>{title}</title>
-  <link rel="stylesheet" href="{base}assets/site.css?v=11">
+  <link rel="stylesheet" href="{base}assets/site.css?v=12">
 </head>"""
 
     def footer(base, extra="", stat=None, label="数据范围", tz_label="各账号本地时区"):
@@ -269,10 +269,10 @@ def main():
 
     def scripts(base, inline):
         return f"""
-  <script src="{base}data/users.js?v=11"></script>
-  <script src="{base}data/posts.js?v=11"></script>
+  <script src="{base}data/users.js?v=12"></script>
+  <script src="{base}data/posts.js?v=12"></script>
   <script>{inline}</script>
-  <script src="{base}assets/app.js?v=11"></script>
+  <script src="{base}assets/app.js?v=12"></script>
 </body>
 </html>"""
 
