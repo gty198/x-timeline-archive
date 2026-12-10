@@ -156,6 +156,18 @@ USERS = [
         "note": "10 月 22 日 — 12 月 7 日",
         "tz": "Asia/Shanghai",
     },
+    {
+        "key": "j4kcdq",
+        "name": "Dzy",
+        "handle": "@j4kcdq",
+        "verified": True,
+        "avatar": "https://pbs.twimg.com/profile_images/2103421432818761728/xrczsCvC_400x400.jpg",
+        "bio": "AI研究   |  干货分享  |  最新信息  |  踩坑避雷\n世事千面，皆有来处\n一个不知名的vibecoding用户",
+        "color": "#5a4a7a",
+        "source": "j4_site",
+        "note": "11 月 3 日 — 11 月 19 日",
+        "tz": "Asia/Shanghai",
+    },
 ]
 
 CN_NUM = {1: "一", 2: "两", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十", 11: "十一", 12: "十二"}
@@ -265,7 +277,7 @@ def main():
   <meta name="color-scheme" content="light">
   <meta name="description" content="{desc}">
   <title>{title}</title>
-  <link rel="stylesheet" href="{base}assets/site.css?v=13">
+  <link rel="stylesheet" href="{base}assets/site.css?v=14">
 </head>"""
 
     def footer(base, extra="", stat=None, label="数据范围", tz_label="各账号本地时区"):
@@ -281,10 +293,10 @@ def main():
 
     def scripts(base, inline):
         return f"""
-  <script src="{base}data/users.js?v=13"></script>
-  <script src="{base}data/posts.js?v=13"></script>
+  <script src="{base}data/users.js?v=14"></script>
+  <script src="{base}data/posts.js?v=14"></script>
   <script>{inline}</script>
-  <script src="{base}assets/app.js?v=13"></script>
+  <script src="{base}assets/app.js?v=14"></script>
 </body>
 </html>"""
 
